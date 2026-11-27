@@ -32,7 +32,8 @@ class ScheduleParser
     }
 
     /**
-     * Un événement par jour de travail, titré "<prefix> - <toute 1re heure de début> -> <toute dernière heure de fin>".
+     * Un événement par jour de travail, titré "<prefix> - <début du 1er shift> -> <fin du dernier shift>".
+     * Les lignes « tag (Non-shift) » sont ignorées (ce ne sont pas des shifts).
      * Les lignes sans travail (Day Off, Bank Holiday…) sortent en kind "off" : décochées dans l'aperçu.
      *
      * @return array{range: ?array{0:string,1:string}, owner: ?string, events: list<array>}
@@ -107,6 +108,9 @@ class ScheduleParser
             foreach ($day['entries'] as $e) {
                 $allDay = !empty($e['allDay']);
                 $kind = self::classify($e['label']);
+                if ($kind === 'ignore') {
+                    continue;
+                }
                 if ($kind === 'work' && !$allDay) {
                     $work[] = $e;
                     continue;
@@ -125,8 +129,8 @@ class ScheduleParser
             }
 
             if ($work) {
-                // Tout le travail du jour (tag + Airport…) = un seul événement,
-                // de la toute première heure de début à la toute dernière heure de fin.
+                // Tous les shifts du jour = un seul événement,
+                // du début du premier shift à la fin du dernier.
                 $first = $last = null;
                 $lines = $places = [];
                 foreach ($work as $w) {
@@ -134,9 +138,7 @@ class ScheduleParser
                     $first = ($first === null || $s < $first) ? $s : $first;
                     $last = ($last === null || $end > $last) ? $end : $last;
                     $lines[] = "{$w['start']} - {$w['end']} {$w['label']}";
-                    if (!preg_match('/\btag\b/i', $w['label'])) {
-                        $places[$w['label']] = true;
-                    }
+                    $places[$w['label']] = true;
                 }
                 array_unshift($dayEvents, [
                     'date' => $day['date'], 'allDay' => false, 'kind' => 'work',
@@ -158,13 +160,19 @@ class ScheduleParser
         return ['range' => $range, 'owner' => $owner, 'events' => $events];
     }
 
-    /** work = tag (Non-shift) / Airport ; off = pas de travail ; other = libellé inconnu (montré tel quel). */
+    /**
+     * ignore = « AM/MID/PM tag (Non-shift) » (pas un shift) ; work = Airport ;
+     * off = pas de travail (Day Off, Bank Holiday…) ; other = libellé inconnu (montré tel quel).
+     */
     private static function classify(string $label): string
     {
+        if (preg_match('/\btag\b.*non-shift/i', $label)) {
+            return 'ignore';
+        }
         if (preg_match('/day off|holiday|congé|férié|repos|vrij|feestdag|verlof/iu', $label)) {
             return 'off';
         }
-        if (preg_match('/\btag\b.*non-shift|airport/i', $label)) {
+        if (preg_match('/airport/i', $label)) {
             return 'work';
         }
         return 'other';

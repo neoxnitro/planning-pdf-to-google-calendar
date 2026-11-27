@@ -7,7 +7,7 @@ Elle est faite pour les plannings exportés en PDF depuis **Peopleware** (« Sch
 ## Fonctionnalités
 
 - **Glisser-déposer le PDF** dans la page, puis un **aperçu** avant d'écrire quoi que ce soit : chaque ligne peut être cochée ou décochée.
-- **Un événement par jour de travail**, titré `ABC - 07:45 -> 16:30` : de la toute première heure de début (le « tag ») à la toute dernière heure de fin. Le lieu (ex. `Airport`) et le détail des lignes du PDF sont repris dans l'événement.
+- **Un événement par jour de travail**, titré `ABC - 08:00 -> 16:30` : du début du premier shift à la fin du dernier. Les lignes `tag (Non-shift)` ne sont pas des shifts et sont ignorées. Le lieu (ex. `Airport`) et le détail des shifts sont repris dans l'événement.
 - **Jours sans travail ignorés** : `Day Off` et `Bank Holiday` sont décochés par défaut et ne sont pas ajoutés.
 - **Mise à jour intelligente** quand tu renvoies un planning qui couvre la même période :
   - les horaires inchangés ne sont pas touchés ;
@@ -32,7 +32,8 @@ flowchart LR
 2. `ScheduleParser` découpe le texte jour par jour et classe chaque ligne :
    | Ligne du PDF | Interprétation |
    |---|---|
-   | `AM/MID/PM tag (Non-shift)`, `Airport` | travail : regroupé en **un seul** événement pour la journée |
+   | `Airport` | travail : tous les shifts du jour regroupés en **un seul** événement |
+   | `AM/MID/PM tag (Non-shift)` | pas un shift : ignoré |
    | `Day Off`, `Bank Holiday` | pas de travail : ignoré (décoché) |
    | autre chose (ex. `Training`) | montré tel quel, coché : à toi de décider |
 3. `GoogleCalendar` compare l'agenda au PDF et applique seulement les différences, via l'API Google Calendar (requêtes REST signées avec un JWT, sans bibliothèque externe).
@@ -66,7 +67,7 @@ Copie `.env.example` en `.env` et remplis-le :
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `CALENDAR_ID` | ID du calendrier (*Paramètres → Intégrer l'agenda → ID de l'agenda*) | **obligatoire** |
-| `TITLE_PREFIX` | Début du titre des événements (`ABC` → `ABC - 07:45 -> 16:30`) | `Travail` |
+| `TITLE_PREFIX` | Début du titre des événements (`ABC` → `ABC - 08:00 -> 16:30`) | `Travail` |
 | `PORT` | Port de la page web sur le serveur | `4444` |
 | `TZ` | Fuseau horaire **du lieu de travail** (nom IANA, ex. `Europe/Paris`) : les heures du PDF sont lues dans ce fuseau | `Europe/Brussels` |
 | `APP_PASSWORD` | Si rempli, la page demande ce mot de passe | vide |
@@ -133,4 +134,4 @@ php tests/parse_test.php mon-planning.pdf
 ## Limites
 
 - Le parseur est écrit pour la mise en page des exports PDF Peopleware (« Schedule for … », colonnes *Date* / *Schedule*). Un autre format demandera d'adapter `ScheduleParser.php`.
-- Les libellés de travail reconnus sont `tag (Non-shift)` et `Airport`. Pour d'autres postes, ajoute-les dans `ScheduleParser::classify()`.
+- Le seul libellé de travail reconnu est `Airport`. Pour d'autres postes, ajoute-les dans `ScheduleParser::classify()`.
