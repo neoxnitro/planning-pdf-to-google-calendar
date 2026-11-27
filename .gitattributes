@@ -1,0 +1,2 @@
+# Fins de ligne Unix partout (le Dockerfile et les fichiers copiés sur le serveur Linux en ont besoin)
+* text=auto eol=lf

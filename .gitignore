@@ -1,0 +1,14 @@
+# Configuration et secrets : jamais publiés
+.env
+config/*
+!config/.gitignore
+
+# Données personnelles : plannings PDF et leurs extraits texte
+*.pdf
+samples/
+tests/fixtures/
+
+# Divers
+.claude/
+.DS_Store
+Thumbs.db
