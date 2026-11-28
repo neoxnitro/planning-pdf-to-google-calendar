@@ -7,7 +7,7 @@ Elle est faite pour les plannings exportés en PDF depuis **Peopleware** (« Sch
 ## Fonctionnalités
 
 - **Glisser-déposer le PDF** dans la page, puis un **aperçu** avant d'écrire quoi que ce soit : chaque ligne peut être cochée ou décochée.
-- **Un événement par jour de travail**, titré `ABC - 08:00 -> 16:30` : du début du premier shift à la fin du dernier. Les lignes `tag (Non-shift)` ne sont pas des shifts et sont ignorées. Le lieu (ex. `Airport`) et le détail des shifts sont repris dans l'événement.
+- **Un événement par jour de travail**, du début du premier shift à la fin du dernier, avec un titre au format de ton choix (ex. `✈️/08:00-16:30`). Les lignes `tag (Non-shift)` ne sont pas des shifts et sont ignorées. Le lieu (ex. `Airport`) et le détail des shifts sont repris dans l'événement.
 - **Jours sans travail ignorés** : `Day Off` et `Bank Holiday` sont décochés par défaut et ne sont pas ajoutés.
 - **Mise à jour intelligente** quand tu renvoies un planning qui couvre la même période :
   - les horaires inchangés ne sont pas touchés ;
@@ -67,7 +67,7 @@ Copie `.env.example` en `.env` et remplis-le :
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `CALENDAR_ID` | ID du calendrier (*Paramètres → Intégrer l'agenda → ID de l'agenda*) | **obligatoire** |
-| `TITLE_PREFIX` | Début du titre des événements (`ABC` → `ABC - 08:00 -> 16:30`) | `Travail` |
+| `TITLE_FORMAT` | Format du titre : `{start}` et `{end}` sont remplacés par les heures (`✈️/{start}-{end}` → `✈️/08:00-16:30`) | `Travail {start}-{end}` |
 | `PORT` | Port de la page web sur le serveur | `4444` |
 | `TZ` | Fuseau horaire **du lieu de travail** (nom IANA, ex. `Europe/Paris`) : les heures du PDF sont lues dans ce fuseau | `Europe/Brussels` |
 | `APP_PASSWORD` | Si rempli, la page demande ce mot de passe | vide |

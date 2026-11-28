@@ -32,13 +32,14 @@ class ScheduleParser
     }
 
     /**
-     * Un événement par jour de travail, titré "<prefix> - <début du 1er shift> -> <fin du dernier shift>".
+     * Un événement par jour de travail, du début du 1er shift à la fin du dernier.
+     * Son titre suit $titleFormat : {start} et {end} sont remplacés par les heures (ex. "✈️/{start}-{end}" → "✈️/13:30-17:45").
      * Les lignes « tag (Non-shift) » sont ignorées (ce ne sont pas des shifts).
      * Les lignes sans travail (Day Off, Bank Holiday…) sortent en kind "off" : décochées dans l'aperçu.
      *
      * @return array{range: ?array{0:string,1:string}, owner: ?string, events: list<array>}
      */
-    public static function parse(string $text, string $prefix = 'Travail'): array
+    public static function parse(string $text, string $titleFormat = 'Travail {start}-{end}'): array
     {
         $text = str_replace("\r", '', $text);
         $lines = explode("\n", $text);
@@ -142,7 +143,7 @@ class ScheduleParser
                 }
                 array_unshift($dayEvents, [
                     'date' => $day['date'], 'allDay' => false, 'kind' => 'work',
-                    'title' => ($prefix !== '' ? "$prefix - " : '') . $first->format('H:i') . ' -> ' . $last->format('H:i'),
+                    'title' => strtr($titleFormat, ['{start}' => $first->format('H:i'), '{end}' => $last->format('H:i')]),
                     'location' => implode(', ', array_keys($places)),
                     'details' => implode("\n", $lines),
                     'start' => $first->format('Y-m-d\TH:i:s'),

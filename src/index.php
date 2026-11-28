@@ -8,7 +8,7 @@ $calendarId = getenv('CALENDAR_ID') ?: '';
 $keyFile    = getenv('GOOGLE_KEY_FILE') ?: '/config/service-account.json';
 $timeZone   = getenv('TZ') ?: 'Europe/Brussels';
 $password   = getenv('APP_PASSWORD') ?: '';
-$prefix     = getenv('TITLE_PREFIX') !== false ? getenv('TITLE_PREFIX') : 'Travail'; // titre : "<prefix> - 08:00 -> 16:30"
+$titleFormat = getenv('TITLE_FORMAT') ?: 'Travail {start}-{end}'; // {start}/{end} → heures, ex. "✈️/{start}-{end}"
 date_default_timezone_set($timeZone);
 
 // Protection simple (optionnelle) par mot de passe
@@ -38,7 +38,7 @@ try {
         if (strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'pdf') {
             throw new RuntimeException('Le fichier doit être un PDF.');
         }
-        $p = ScheduleParser::parse(ScheduleParser::pdfToText($f['tmp_name']), $prefix);
+        $p = ScheduleParser::parse(ScheduleParser::pdfToText($f['tmp_name']), $titleFormat);
         if (!$p['events']) {
             throw new RuntimeException("Aucun horaire trouvé dans ce PDF.");
         }

@@ -10,7 +10,8 @@ services:
       TZ: ${TZ:-Europe/Brussels}
       CALENDAR_ID: ${CALENDAR_ID:?Renseigne CALENDAR_ID dans le fichier .env}
       GOOGLE_KEY_FILE: /config/service-account.json
-      TITLE_PREFIX: ${TITLE_PREFIX:-Travail}
+      # Vide = format par défaut de l'application ("Travail {start}-{end}")
+      TITLE_FORMAT: ${TITLE_FORMAT:-}
       APP_PASSWORD: ${APP_PASSWORD:-}
     volumes:
       - ./config:/config:ro
